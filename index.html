@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Comparatif CFE</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem}label{display:block;margin:.6rem 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:.3rem;text-align:right}td:first-child,th:first-child{text-align:left}.warn{background:#fff3cd;padding:.5rem}</style></head>
+<body><h1>Comparatif CFE par commune</h1>
+<p>Pour SASU et auto-entrepreneurs (domicile ou société de domiciliation) : trouvez la commune où la CFE est la plus basse.</p>
+<form id="f">
+<label>Département <select id="dep" required></select></label>
+<label>Chiffre d'affaires annuel (€) <input id="ca" type="number" min="0" value="20000" required></label>
+<label><input id="creation" type="checkbox"> Entreprise créée l'année précédente ou en cours (exonération 1re année)</label>
+</form>
+<p id="msg" class="warn" hidden></p>
+<table id="t" hidden><thead><tr><th>Commune</th><th>Taux global</th><th>Base minimum</th><th>CFE estimée</th></tr></thead><tbody></tbody></table>
+<script src="app.js" type="module"></script></body></html>
