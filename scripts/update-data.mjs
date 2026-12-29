@@ -16,7 +16,8 @@ const idx = (n) => {
 };
 const I = {
   code: idx("code_insee"), nom: idx("commune"), dep: idx("code_departement"),
-  taux: idx("taux_global_hors_zone_activite_pct"), annee: idx("annee"),
+  taux: idx("taux_global_hors_zone_activite_pct"),
+  annee: cols.findIndex((n) => /ann[ée]e|mill[ée]sime|exercice/i.test(n)),
   bases: [1, 2, 3, 4, 5, 6].map((t) => idx(`base_minimum_tranche_${t}`)),
 };
 
@@ -27,7 +28,7 @@ for (const ligne of lignes) {
   const taux = num(c[I.taux]);
   const bases = I.bases.map((i) => num(c[i]));
   if (taux == null || bases.some((b) => b == null)) continue;
-  annee = c[I.annee] || annee;
+  if (I.annee >= 0) annee = c[I.annee] || annee;
   (parDep[c[I.dep]] ??= []).push({ code: c[I.code], nom: c[I.nom], taux: Number((taux / 100).toFixed(6)), bases });
 }
 await mkdir("data", { recursive: true });
