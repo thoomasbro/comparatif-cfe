@@ -6,3 +6,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node scripts/decouvrir.mjs
+        env:
+          IDS: impots-locaux-fichier-de-recensement-des-elements-dimposition-a-la-fiscalite-dir,impots-locaux0
