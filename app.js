@@ -20,8 +20,8 @@ async function main() {
   async function render() {
     if (!data || data.departement !== $("dep").value)
       data = await (await fetch(`data/${$("dep").value}.json`)).json();
-    $("msg").hidden = !data.exemple;
-    $("msg").textContent = "Données d'exemple : lancez la mise à jour des données pour obtenir les taux réels.";
+    $("msg").hidden = false;
+    $("msg").textContent = `Données DGFiP ${data.annee} (hors zone d'activité). Montants estimatifs.`;
     const opts = { ca: Number($("ca").value) || 0, creation: $("creation").checked };
     const rows = data.communes
       .map((c) => ({ c, ...calculerCfe(c, opts) }))

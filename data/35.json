@@ -1,3 +1,0 @@
-{"departement":"35","annee":2023,"exemple":true,"communes":[
-{"code":"35238","nom":"Rennes (EXEMPLE)","taux":0.3,"bases":[600,600,1000,1500,2000,2500]},
-{"code":"35000","nom":"Commune B (EXEMPLE)","taux":0.25,"bases":[300,300,500,800,1000,1200]}]}

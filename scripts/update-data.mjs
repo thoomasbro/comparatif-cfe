@@ -1,29 +1,37 @@
-// Télécharge les données de fiscalité locale (DGFiP / data.economie.gouv.fr)
-// et génère data/<département>.json.
-// ATTENTION : les noms de champs ci-dessous (CHAMPS) sont à vérifier sur le jeu de données.
+// Télécharge le CSV des taux et bases minimum de CFE par commune (DGFiP REI, Licence Ouverte 2.0,
+// compilé par emetexpertise.fr) et génère data/<département>.json.
 import { writeFile, mkdir } from "node:fs/promises";
 
-const DATASET = process.env.CFE_DATASET ?? "fiscalite-locale-des-entreprises";
-const BASE = `https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/${DATASET}/exports/json`;
-const CHAMPS = {
-  dep: "dep", code: "insee_com", nom: "libcom", taux: "taux_global_cfe",
-  bases: ["base_min_t1", "base_min_t2", "base_min_t3", "base_min_t4", "base_min_t5", "base_min_t6"],
+const URL_CSV = process.env.CFE_CSV ?? "https://emetexpertise.fr/observatoire/cotisation-fonciere-des-entreprises.csv";
+const num = (v) => (v === "" || v == null ? null : Number(String(v).replace(",", ".")));
+
+const res = await fetch(URL_CSV);
+if (!res.ok) throw new Error(`Échec du téléchargement : ${res.status}`);
+const [entete, ...lignes] = (await res.text()).split(/\r?\n/).filter(Boolean);
+const cols = entete.split(";");
+const idx = (n) => {
+  const i = cols.indexOf(n);
+  if (i < 0) throw new Error(`Colonne absente : ${n}`);
+  return i;
+};
+const I = {
+  code: idx("code_insee"), nom: idx("commune"), dep: idx("code_departement"),
+  taux: idx("taux_global_hors_zone_activite_pct"), annee: idx("annee"),
+  bases: [1, 2, 3, 4, 5, 6].map((t) => idx(`base_minimum_tranche_${t}`)),
 };
 
-const res = await fetch(BASE);
-if (!res.ok) throw new Error(`Échec du téléchargement : ${res.status}`);
-const lignes = await res.json();
 const parDep = {};
-for (const l of lignes) {
-  if (l[CHAMPS.taux] == null) continue;
-  (parDep[l[CHAMPS.dep]] ??= []).push({
-    code: l[CHAMPS.code], nom: l[CHAMPS.nom],
-    taux: Number(l[CHAMPS.taux]) / 100,
-    bases: CHAMPS.bases.map((b) => Number(l[b]) || 0),
-  });
+let annee = null;
+for (const ligne of lignes) {
+  const c = ligne.split(";");
+  const taux = num(c[I.taux]);
+  const bases = I.bases.map((i) => num(c[i]));
+  if (taux == null || bases.some((b) => b == null)) continue;
+  annee = c[I.annee] || annee;
+  (parDep[c[I.dep]] ??= []).push({ code: c[I.code], nom: c[I.nom], taux: Number((taux / 100).toFixed(6)), bases });
 }
 await mkdir("data", { recursive: true });
 for (const [dep, communes] of Object.entries(parDep))
-  await writeFile(`data/${dep}.json`, JSON.stringify({ departement: dep, annee: new Date().getFullYear() - 1, communes }));
+  await writeFile(`data/${dep}.json`, JSON.stringify({ departement: dep, annee, communes }));
 await writeFile("data/index.json", JSON.stringify({ departements: Object.keys(parDep).sort() }));
-console.log(`${Object.keys(parDep).length} départements générés`);
+console.log(`${Object.keys(parDep).length} départements générés (année ${annee})`);
